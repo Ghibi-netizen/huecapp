@@ -14,8 +14,8 @@ public class LocalResponse {
     private Double longitud;
     private String estadoActual;
     private Double calificacionPromedio;
+    private Long duenoId;
 
-    // Getters y Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -48,4 +48,7 @@ public class LocalResponse {
 
     public Double getCalificacionPromedio() { return calificacionPromedio; }
     public void setCalificacionPromedio(Double calificacionPromedio) { this.calificacionPromedio = calificacionPromedio; }
+
+    public Long getDuenoId() { return duenoId; }
+    public void setDuenoId(Long duenoId) { this.duenoId = duenoId; }
 }

@@ -23,21 +23,38 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+        .cors(org.springframework.security.config.Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/locales/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/locales/**").hasAnyRole("DUENO", "ADMIN")
-                .anyRequest().authenticated()
+                   .requestMatchers(HttpMethod.GET, "/api/locales/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/locales/*/resenas").authenticated()
+                      .requestMatchers(HttpMethod.PUT, "/api/locales/*/resenas/*/respuesta").hasAnyRole("DUENO", "ADMIN")
+                      .requestMatchers(HttpMethod.POST, "/api/locales/**").hasAnyRole("DUENO", "ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/locales/**").hasAnyRole("DUENO", "ADMIN")
+                                      .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+   @Bean
+   public org.springframework.security.crypto.password.PasswordEncoder passwordEncoder() {
+    return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+}
+public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+    org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
+    config.setAllowedOrigins(java.util.List.of(
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ));
+    config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    config.setAllowedHeaders(java.util.List.of("*"));
+    org.springframework.web.cors.UrlBasedCorsConfigurationSource source =
+            new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+}
 }
